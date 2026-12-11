@@ -12,7 +12,7 @@ from random import SystemRandom
 app=FastAPI(title='Aether')
 if not os.getenv('DATABASE_URL'):
  raise RuntimeError('Configure DATABASE_URL no arquivo .env na raiz do Aether.')
-<<<<<<< Updated upstream
+
 from sqlalchemy.engine import make_url
 
 url = make_url(os.environ["DATABASE_URL"])
@@ -34,16 +34,6 @@ engine = create_engine(
     connect_args=options
 )
 
-=======
-import ssl
-from sqlalchemy.engine import make_url
-url = make_url(os.environ['DATABASE_URL']).set(drivername='mysql+pymysql')
-url = url.difference_update_query(['ssl-mode','ssl','ssl_check_hostname','ssl_verify_cert'])
-options = {}
-if url.host and url.host.endswith('.aivencloud.com'):
- options['ssl'] = ssl.create_default_context(cafile='/etc/secrets/ca.pem')
-engine = create_engine(url, pool_pre_ping=True, connect_args=options)
->>>>>>> Stashed changes
 class Base(DeclarativeBase): pass
 class User(Base):
  __tablename__='users'

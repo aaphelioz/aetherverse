@@ -22,7 +22,7 @@ url = url.difference_update_query([
 
 options = {}
 if url.host and url.host.endswith(".aivencloud.com"):
-    options["ssl"] = {"check_hostname": True}
+    options["ssl"] = {"ca": "/etc/secrets/ca.pem", "check_hostname": True}
     options["ssl_verify_cert"] = True
     options["ssl_verify_identity"] = True
 

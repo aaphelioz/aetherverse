@@ -1,4 +1,4 @@
-import os, secrets, hashlib, re
+import os, secrets, hashlib, re, tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
@@ -25,6 +25,11 @@ if url.host and url.host.endswith(".aivencloud.com"):
     options["ssl"] = {"check_hostname": True}
     options["ssl_verify_cert"] = True
     options["ssl_verify_identity"] = True
+    ca = os.getenv("DATABASE_SSL_CA")
+    if ca:
+        with tempfile.NamedTemporaryFile("w", delete=False, suffix=".pem") as f:
+            f.write(ca.replace("\\n", "\n").strip() + "\n")
+        options["ssl"] = {"ca": f.name, "check_hostname": True}
 
 engine = create_engine(
     url,

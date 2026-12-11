@@ -146,6 +146,12 @@ def accessible_campaign(i,u,s,lock=False):
  x=s.scalar(q.with_for_update() if lock else q)
  if not x or (x.owner!=u and u not in x.members):raise HTTPException(404)
  return x
+@app.delete('/api/campaigns/{i}')
+def delete_campaign(i:int,u:int=Depends(auth),s:Session=Depends(db)):
+ x=accessible_campaign(i,u,s,True)
+ if x.owner!=u:raise HTTPException(403,'Apenas o mestre pode excluir a campanha')
+ for link in s.scalars(select(CampaignSheet).where(CampaignSheet.campaign_id==i)):s.delete(link)
+ s.flush();s.delete(x);s.commit();return {'deleted':True}
 @app.get('/api/campaigns/{i}/participants')
 def participants(i:int,u:int=Depends(auth),s:Session=Depends(db)):
  x=accessible_campaign(i,u,s)

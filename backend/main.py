@@ -21,16 +21,16 @@ url = url.difference_update_query([
 ])
 
 options = {}
-  options["ssl"] = {"ca": "/etc/secrets/ca.pem", "check_hostname": True}
+if url.host and url.host.endswith(".aivencloud.com"):
     options["ssl"] = {"ca": "/etc/secrets/ca.pem", "check_hostname": True}
     options["ssl_verify_cert"] = True
     options["ssl_verify_identity"] = True
-
 engine = create_engine(
     url,
     pool_pre_ping=True,
     connect_args=options
 )
+
 class Base(DeclarativeBase): pass
 class User(Base):
  __tablename__='users'

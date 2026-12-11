@@ -1,27 +1,65 @@
-# ✧ Aether — v0.1
-Protótipo funcional de plataforma de RPG. Sistema inicial: O Abismo Estelar.
+# ✦ AETHERVERSE
 
-## Executar
-Crie um banco MySQL vazio. Configure `DATABASE_URL=mysql+pymysql://usuario:senha@host:3306/banco` (use TLS conforme o provedor). Para desenvolvimento HTTP local, configure `COOKIE_SECURE=0`.
+> Entre territórios, estrelas e histórias, existe um universo esperando para ser escrito.
 
-1. `pip install -r backend/requirements.txt`
-2. `cd frontend` e `npm install` e `npm run build`
-3. Volte à raiz e execute `uvicorn backend.main:app --reload`.
-4. Abra http://localhost:8000.
+**Aether** é uma plataforma de gerenciamento de RPG de mesa, desenvolvida para conectar mestres, jogadores, personagens e campanhas em um único espaço.
 
-No Windows CMD use `set DATABASE_URL=...` e `set COOKIE_SECURE=0`.
+Criado inicialmente para o sistema **O Abismo Estelar**, o projeto pretende expandir suas fronteiras e oferecer suporte a diferentes sistemas de RPG.
 
-## Render
-Suba o repositório ao GitHub e use o Blueprint render.yaml. Configure a URL do MySQL externo. A disponibilidade do nome aetherverse não foi verificada. O banco e a hospedagem não estão provisionados.
+---
 
-## Escopo
-Cadastro/login, fichas individuais, atributos e PV/PS iniciais sorteados no servidor, cor por ficha, anotações, inventário com catálogo e itens personalizados imutáveis (remoção permitida), rolagem individual, campanhas e convite. Interface responsiva.
+## 01. — Funcionalidades
 
-## Próximas etapas
-Fotos/capas e Cloudinary, perícias, rituais, afiliação, campos completos da ficha original, quantidade editável, vínculo ficha-campanha, permissões do mestre, solicitações de alteração, histórico e WebSocket, rolagens secretas, WhatsApp, registro de auditoria, expiração de sessões, rate limiting, testes e revisão de segurança/concor­rência. Não usar com dados importantes antes dessa revisão. A estrutura inicial ainda não oferece suporte completo a múltiplos sistemas. Regras provisórias devem ser confirmadas.
+- Criação e personalização de fichas de personagens.
+- Criação e gerenciamento de campanhas.
+- Sistema de contas individuais.
+- Gerenciamento de atributos, perícias e inventários.
+- Rolagem de dados.
+- Personalização visual das fichas.
+- Exclusão de personagens próprios.
+- Interface adaptada para computadores e celulares.
 
-## Windows — v0.2
-Feche os servidores antigos do Aether. Instale Python, Node.js e MySQL Server antes de executar `instalar.bat`. O configurador pede a senha do administrador MySQL localmente e cria um usuario exclusivo. Se voce nao souber essa senha, recupere-a pelo procedimento oficial do MySQL antes de continuar; o script nao redefine senhas nem apaga bancos. Depois execute `iniciar.bat` e acesse http://127.0.0.1:8000 (atualize a pagina se o navegador abrir antes do servidor). Apenas um terminal e necessario para executar a versao compilada. Para desenvolvimento com Vite, inicie o backend na porta 8000 e o frontend na 5173. O proxy ja esta configurado. Nao compartilhe o arquivo .env.
+## 02. — Os quatro territórios
 
-## Atualização v0.3
-Pare o servidor. Extraia sobre a pasta aether da v0.2, preservando .env e .venv. Execute atualizar.bat e depois iniciar.bat. Não execute configurar.py novamente se o banco já funciona. As perícias fixas são inicializadas nas fichas antigas quando listadas. Faça backup antes de atualizar. A ficha usa as regras discutidas; combate, habilidades e rituais são campos de texto provisórios.
+A identidade visual do Aether é inspirada nos quatro territórios de O Abismo Estelar.
+
+| Território | Domínio | Identidade visual |
+|---|---|---|
+| ☀ Sol | Energia, calor e criação | Dourado e âmbar |
+| ☾ Lua | Mente, ilusões e emoções | Lavanda e prata |
+| ◇ Planeta | Terra, matéria e gravidade | Verde e esmeralda |
+| ✧ Universo | Tempo, espaço e dimensões | Roxo e violeta |
+
+Cada território possui sua própria atmosfera, permitindo que o usuário personalize sua experiência dentro da plataforma.
+
+## 03. — Tecnologias
+
+- **Python** — Backend.
+- **FastAPI** — Desenvolvimento da API.
+- **MySQL** — Banco de dados.
+- **SQLAlchemy** — Gerenciamento de dados.
+- **React + TypeScript** — Interface.
+- **Vite** — Ambiente de desenvolvimento.
+- **CSS** — Identidade visual e responsividade.
+
+## 04. — Acesse o universo
+
+Explore a plataforma:
+
+**[aetherverse.onrender.com](https://aetherverse.onrender.com)**
+
+## 05. — Desenvolvimento
+
+**Versão atual:** v0.5
+
+O Aether é um projeto em desenvolvimento contínuo. Novas funcionalidades, sistemas, melhorias visuais e correções serão introduzidos ao longo de sua evolução.
+
+A proposta é construir um ambiente em que a tecnologia não limite a criatividade, mas amplie as possibilidades de contar histórias.
+
+---
+
+### ✦ Além das estrelas, há histórias.
+
+*Desenvolvido por aaphelioz.*
+
+*Feito para aqueles que encontram novos mundos dentro da própria imaginação.*

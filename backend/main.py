@@ -12,6 +12,7 @@ from random import SystemRandom
 app=FastAPI(title='Aether')
 if not os.getenv('DATABASE_URL'):
  raise RuntimeError('Configure DATABASE_URL no arquivo .env na raiz do Aether.')
+<<<<<<< Updated upstream
 from sqlalchemy.engine import make_url
 
 url = make_url(os.environ["DATABASE_URL"])
@@ -33,6 +34,16 @@ engine = create_engine(
     connect_args=options
 )
 
+=======
+import ssl
+from sqlalchemy.engine import make_url
+url = make_url(os.environ['DATABASE_URL']).set(drivername='mysql+pymysql')
+url = url.difference_update_query(['ssl-mode','ssl','ssl_check_hostname','ssl_verify_cert'])
+options = {}
+if url.host and url.host.endswith('.aivencloud.com'):
+ options['ssl'] = ssl.create_default_context(cafile='/etc/secrets/ca.pem')
+engine = create_engine(url, pool_pre_ping=True, connect_args=options)
+>>>>>>> Stashed changes
 class Base(DeclarativeBase): pass
 class User(Base):
  __tablename__='users'
@@ -56,6 +67,11 @@ class Campaign(Base):
  description:Mapped[str]=mapped_column(String(2000))
  invite:Mapped[str]=mapped_column(String(64),unique=True)
  members:Mapped[list]=mapped_column(JSON)
+class CampaignSheet(Base):
+ __tablename__='campaign_sheets'
+ campaign_id:Mapped[int]=mapped_column(ForeignKey('campaigns.id'),primary_key=True)
+ user_id:Mapped[int]=mapped_column(ForeignKey('users.id'),primary_key=True)
+ sheet_id:Mapped[int]=mapped_column(ForeignKey('sheets.id',ondelete='CASCADE'))
 Base.metadata.create_all(engine)
 ph=PasswordHash.recommended(); rng=SystemRandom()
 def db():
@@ -104,7 +120,9 @@ def owned(i,u,s):
  return x
 @app.delete('/api/sheets/{i}')
 def delete_sheet(i:int,u:int=Depends(auth),s:Session=Depends(db)):
- x=owned(i,u,s);s.delete(x);s.commit();return {'deleted':True}
+ x=owned(i,u,s)
+ for link in s.scalars(select(CampaignSheet).where(CampaignSheet.sheet_id==i)):s.delete(link)
+ s.flush();s.delete(x);s.commit();return {'deleted':True}
 class CustomSkill(BaseModel):
  name:str=Field(max_length=100)
  value:int=Field(ge=0,le=999)
@@ -146,5 +164,41 @@ def join(key:str,u:int=Depends(auth),s:Session=Depends(db)):
  if not x:raise HTTPException(404)
  if u!=x.owner and u not in x.members:x.members=[*x.members,u];s.commit()
  return camp(x,u,s)
+def accessible_campaign(i,u,s,lock=False):
+ q=select(Campaign).where(Campaign.id==i)
+ x=s.scalar(q.with_for_update() if lock else q)
+ if not x or (x.owner!=u and u not in x.members):raise HTTPException(404)
+ return x
+@app.get('/api/campaigns/{i}/participants')
+def participants(i:int,u:int=Depends(auth),s:Session=Depends(db)):
+ x=accessible_campaign(i,u,s)
+ out=[]
+ for uid in dict.fromkeys([x.owner,*x.members]):
+  person=s.get(User,uid)
+  if not person:continue
+  link=s.get(CampaignSheet,(i,uid)); sheet=s.get(Sheet,link.sheet_id) if link else None
+  visible=sheet and (uid==u or x.owner==u or not sheet.data.get('private',True))
+  out.append(dict(id=uid,name=person.name,master=uid==x.owner,me=uid==u,linked=bool(sheet),sheet=serialize(sheet) if visible else None))
+ return out
+class LinkSheet(BaseModel):sheet_id:int
+@app.put('/api/campaigns/{i}/sheet')
+def link_sheet(i:int,c:LinkSheet,u:int=Depends(auth),s:Session=Depends(db)):
+ accessible_campaign(i,u,s,True);owned(c.sheet_id,u,s)
+ link=s.get(CampaignSheet,(i,u))
+ if link:link.sheet_id=c.sheet_id
+ else:s.add(CampaignSheet(campaign_id=i,user_id=u,sheet_id=c.sheet_id))
+ s.commit();return {}
+@app.delete('/api/campaigns/{i}/sheet')
+def unlink_sheet(i:int,u:int=Depends(auth),s:Session=Depends(db)):
+ accessible_campaign(i,u,s,True);link=s.get(CampaignSheet,(i,u))
+ if link:s.delete(link)
+ s.commit();return {}
+@app.delete('/api/campaigns/{i}/participants/{uid}')
+def kick(i:int,uid:int,u:int=Depends(auth),s:Session=Depends(db)):
+ x=accessible_campaign(i,u,s,True)
+ if x.owner!=u or uid==u:raise HTTPException(403)
+ link=s.get(CampaignSheet,(i,uid))
+ if link:s.delete(link)
+ x.members=[v for v in x.members if v!=uid];s.commit();return {}
 static=Path(__file__).resolve().parent.parent/'frontend'/'dist'
 if static.exists():app.mount('/',StaticFiles(directory=static,html=True),name='frontend')

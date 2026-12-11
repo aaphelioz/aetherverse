@@ -12,28 +12,14 @@ from random import SystemRandom
 app=FastAPI(title='Aether')
 if not os.getenv('DATABASE_URL'):
  raise RuntimeError('Configure DATABASE_URL no arquivo .env na raiz do Aether.')
-
-from sqlalchemy.engine import make_url
-
-url = make_url(os.environ["DATABASE_URL"])
-url = url.set(drivername="mysql+pymysql")
-url = url.difference_update_query([
-    "ssl-mode", "ssl", "ssl_check_hostname", "ssl_verify_cert"
-])
-
 import ssl
-
+from sqlalchemy.engine import make_url
+url = make_url(os.environ['DATABASE_URL']).set(drivername='mysql+pymysql')
+url = url.difference_update_query(['ssl-mode','ssl','ssl_check_hostname','ssl_verify_cert'])
 options = {}
-if url.host and url.host.endswith(".aivencloud.com"):
-    options["ssl"] = ssl.create_default_context(
-        cafile="/etc/secrets/ca.pem"
-    )
-engine = create_engine(
-    url,
-    pool_pre_ping=True,
-    connect_args=options
-)
-
+if url.host and url.host.endswith('.aivencloud.com'):
+ options['ssl'] = ssl.create_default_context(cafile='/etc/secrets/ca.pem')
+engine = create_engine(url, pool_pre_ping=True, connect_args=options)
 class Base(DeclarativeBase): pass
 class User(Base):
  __tablename__='users'
@@ -93,7 +79,7 @@ def me(u:int=Depends(auth),s:Session=Depends(db)):return {'name':s.get(User,u).n
 def ensure_skills(x,s):
  if 'skills' not in x.data:
   x.data={**x.data,'skills':[rng.randint(1,12) for _ in range(4)]};s.commit()
-def serialize(x):return {'id':x.id,'customSkills':[{'name':'','value':0},{'name':'','value':0}],'age':'','occupation':'','affiliation':'','abilities':'','rituals':'','combat':'','portrait':'',**x.data}
+def serialize(x):return {'id':x.id,'customSkills':[{'name':'','value':0},{'name':'','value':0}],'age':'','occupation':'','affiliation':'','lore':'','abilities':'','rituals':'','combat':'','portrait':'',**x.data}
 @app.get('/api/sheets')
 def sheets(u:int=Depends(auth),s:Session=Depends(db)):
  xs=list(s.scalars(select(Sheet).where(Sheet.owner==u)))
@@ -121,6 +107,7 @@ class Edit(BaseModel):
  age:str=Field(default='',max_length=100)
  occupation:str=Field(default='',max_length=100)
  affiliation:str=Field(default='',max_length=100)
+ lore:str=Field(default='',max_length=20000)
  abilities:str=Field(default='',max_length=20000)
  rituals:str=Field(default='',max_length=20000)
  portrait:str=Field(default='',max_length=700000,pattern=r'^(data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+)?$')

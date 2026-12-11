@@ -20,11 +20,13 @@ url = url.difference_update_query([
     "ssl-mode", "ssl", "ssl_check_hostname", "ssl_verify_cert"
 ])
 
+import ssl
+
 options = {}
 if url.host and url.host.endswith(".aivencloud.com"):
-    options["ssl"] = {"ca": "/etc/secrets/ca.pem", "check_hostname": True}
-    options["ssl_verify_cert"] = True
-    options["ssl_verify_identity"] = True
+    options["ssl"] = ssl.create_default_context(
+        cafile="/etc/secrets/ca.pem"
+    )
 engine = create_engine(
     url,
     pool_pre_ping=True,
